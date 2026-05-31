@@ -1,0 +1,104 @@
+openapi: 3.0.3
+info:
+  title: Mock ERP Orders API
+  version: 1.0.0
+  description: Source system for OIC order integrations
+servers:
+  - url: http://localhost:8080/erp
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      summary: List orders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [NEW, SYNCED, CANCELLED]
+      responses:
+        '200':
+          description: Order list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+    post:
+      operationId: createOrder
+      summary: Create order and emit ORDER_CREATED event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Not found
+components:
+  schemas:
+    CreateOrderRequest:
+      type: object
+      required: [customerName, customerEmail, amount, currency]
+      properties:
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+          format: email
+        amount:
+          type: number
+        currency:
+          type: string
+          example: USD
+        lineItems:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              quantity:
+                type: integer
+    Order:
+      type: object
+      properties:
+        orderId:
+          type: string
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time

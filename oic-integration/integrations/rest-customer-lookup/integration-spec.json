@@ -1,0 +1,40 @@
+{
+  "name": "rest-customer-lookup",
+  "displayName": "REST Customer Lookup",
+  "version": "01.00.0000",
+  "style": "App Driven Orchestration",
+  "exposeAsApi": true,
+  "trigger": {
+    "type": "REST",
+    "method": "GET",
+    "path": "/customers",
+    "queryParams": ["email"],
+    "openApi": "../../openapi/oic-customer-lookup-api.yaml"
+  },
+  "activities": [
+    {
+      "id": "invoke-crm-lookup",
+      "type": "INVOKE",
+      "connection": "REST_CRM",
+      "operation": "GET /customers/by-email",
+      "queryParams": {
+        "email": "$trigger.query.email"
+      },
+      "responseVariable": "customer"
+    },
+    {
+      "id": "reply-success",
+      "type": "REPLY",
+      "statusCode": 200,
+      "body": "customer"
+    }
+  ],
+  "faultHandlers": [
+    {
+      "on": "not-found",
+      "action": "REPLY",
+      "statusCode": 404,
+      "body": { "message": "Customer not found" }
+    }
+  ]
+}

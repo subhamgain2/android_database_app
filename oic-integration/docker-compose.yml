@@ -1,0 +1,11 @@
+services:
+  mock-services:
+    build:
+      context: ./mock-services
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      OIC_WEBHOOK_URL: ${OIC_WEBHOOK_URL:-}
+      OIC_WEBHOOK_USER: ${OIC_WEBHOOK_USER:-}
+      OIC_WEBHOOK_PASSWORD: ${OIC_WEBHOOK_PASSWORD:-}

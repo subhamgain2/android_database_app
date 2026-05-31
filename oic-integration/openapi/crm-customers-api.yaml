@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: Mock CRM Customers API
+  version: 1.0.0
+  description: Target system for OIC customer sync
+servers:
+  - url: http://localhost:8080/crm
+paths:
+  /customers:
+    get:
+      operationId: listCustomers
+      responses:
+        '200':
+          description: Customer list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Customer'
+    post:
+      operationId: upsertCustomer
+      summary: Create or update customer by email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerUpsert'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+  /customers/by-email:
+    get:
+      operationId: getCustomerByEmail
+      parameters:
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        '200':
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '404':
+          description: Not found
+components:
+  schemas:
+    CustomerUpsert:
+      type: object
+      required: [email, fullName]
+      properties:
+        email:
+          type: string
+        fullName:
+          type: string
+        externalReference:
+          type: string
+        segment:
+          type: string
+    Customer:
+      type: object
+      properties:
+        customerId:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string
+        externalReference:
+          type: string
+        segment:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time

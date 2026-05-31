@@ -1,0 +1,13 @@
+{
+  "eventType": "ORDER_CREATED",
+  "eventId": "evt-550e8400-e29b-41d4-a716-446655440000",
+  "timestamp": "2026-05-31T12:00:00Z",
+  "payload": {
+    "orderId": "ORD-ABC12345",
+    "customerName": "Jane Doe",
+    "customerEmail": "jane@example.com",
+    "amount": 1500,
+    "currency": "USD",
+    "status": "NEW"
+  }
+}

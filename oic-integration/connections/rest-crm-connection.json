@@ -1,0 +1,15 @@
+{
+  "connectionType": "REST",
+  "connectionName": "REST_CRM",
+  "description": "Mock CRM customers API — use OpenAPI crm-customers-api.yaml",
+  "properties": {
+    "connectionURL": "http://localhost:8080/crm",
+    "securityPolicy": "NONE"
+  },
+  "productionOverrides": {
+    "connectionURL": "https://crm.example.com/crm",
+    "securityPolicy": "OAUTH_CLIENT_CREDENTIALS",
+    "oauthTokenUrl": "https://id.example.com/oauth2/v1/token",
+    "oauthScope": "crm.customers.read crm.customers.write"
+  }
+}

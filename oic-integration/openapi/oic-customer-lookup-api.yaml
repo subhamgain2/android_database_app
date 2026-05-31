@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: OIC Customer Lookup API (Exposed by Integration)
+  version: 1.0.0
+servers:
+  - url: https://{tenant}.integration.ocp.oraclecloud.com/ic/api/integration/v1/flows/rest
+paths:
+  /CUSTOMER_LOOKUP/1.0/customers:
+    get:
+      operationId: lookupCustomer
+      parameters:
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        '200':
+          description: Customer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '404':
+          description: Not found
+components:
+  schemas:
+    Customer:
+      type: object
+      properties:
+        customerId:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string

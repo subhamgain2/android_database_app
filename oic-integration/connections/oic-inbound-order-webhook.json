@@ -1,0 +1,13 @@
+{
+  "connectionType": "REST",
+  "connectionRole": "TRIGGER",
+  "integrationName": "ORDER_TO_CRM",
+  "version": "1.0",
+  "resource": "/orders",
+  "method": "POST",
+  "description": "Inbound REST trigger for ERP order events",
+  "requestContentType": "application/json",
+  "responseContentType": "application/json",
+  "securityPolicy": "BASIC_AUTH",
+  "notes": "After activation, copy Integration REST URL to ERP OIC_WEBHOOK_URL"
+}

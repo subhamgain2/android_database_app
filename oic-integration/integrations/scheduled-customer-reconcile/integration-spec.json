@@ -1,0 +1,43 @@
+{
+  "name": "scheduled-customer-reconcile",
+  "displayName": "Scheduled Customer Reconcile",
+  "version": "01.00.0000",
+  "style": "Scheduled Orchestration",
+  "trigger": {
+    "type": "SCHEDULE",
+    "cronExpression": "0 */15 * * * *",
+    "timezone": "UTC"
+  },
+  "activities": [
+    {
+      "id": "fetch-new-orders",
+      "type": "INVOKE",
+      "connection": "REST_ERP",
+      "operation": "GET /orders",
+      "queryParams": { "status": "NEW" },
+      "responseVariable": "newOrders"
+    },
+    {
+      "id": "for-each-order",
+      "type": "FOR_EACH",
+      "collection": "newOrders",
+      "iterator": "order",
+      "activities": [
+        {
+          "id": "map-order",
+          "type": "MAP",
+          "mapping": "../../mappings/order-to-customer.xslt",
+          "source": "order",
+          "target": "customerRequest"
+        },
+        {
+          "id": "upsert-crm",
+          "type": "INVOKE",
+          "connection": "REST_CRM",
+          "operation": "POST /customers",
+          "requestBody": "customerRequest"
+        }
+      ]
+    }
+  ]
+}

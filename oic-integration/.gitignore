@@ -1,0 +1,5 @@
+mock-services/build/
+mock-services/.gradle/
+integrations/exports/
+*.iar
+.env

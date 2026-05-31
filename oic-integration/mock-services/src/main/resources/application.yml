@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+oic:
+  webhook-url: ${OIC_WEBHOOK_URL:}
+  webhook-timeout-ms: 10000
+  webhook-basic-user: ${OIC_WEBHOOK_USER:}
+  webhook-basic-password: ${OIC_WEBHOOK_PASSWORD:}
+
+logging:
+  level:
+    com.example.oic: INFO

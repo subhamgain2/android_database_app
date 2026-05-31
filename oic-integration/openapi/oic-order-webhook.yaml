@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info:
+  title: OIC Order Event Webhook (Inbound to Integration)
+  version: 1.0.0
+  description: REST trigger contract for order-to-crm-sync integration
+servers:
+  - url: https://{tenant}.integration.ocp.oraclecloud.com/ic/api/integration/v1/flows/rest
+    variables:
+      tenant:
+        default: your-tenant
+paths:
+  /ORDER_TO_CRM/1.0/orders:
+    post:
+      operationId: receiveOrderEvent
+      summary: Order created event from ERP
+      security:
+        - basicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderEvent'
+      responses:
+        '201':
+          description: Customer synced
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResponse'
+        '400':
+          description: Invalid payload
+        '500':
+          description: Integration fault
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    OrderEvent:
+      type: object
+      required: [eventType, eventId, timestamp, payload]
+      properties:
+        eventType:
+          type: string
+          enum: [ORDER_CREATED]
+        eventId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        payload:
+          $ref: '#/components/schemas/OrderPayload'
+    OrderPayload:
+      type: object
+      properties:
+        orderId:
+          type: string
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+    SyncResponse:
+      type: object
+      properties:
+        correlationId:
+          type: string
+        customerId:
+          type: string
+        status:
+          type: string

@@ -1,0 +1,60 @@
+{
+  "name": "order-to-crm-sync",
+  "displayName": "Order to CRM Sync",
+  "version": "01.00.0000",
+  "style": "App Driven Orchestration",
+  "trigger": {
+    "type": "REST",
+    "connection": "REST_OIC_INBOUND",
+    "operation": "POST /orders",
+    "openApi": "../../openapi/oic-order-webhook.yaml"
+  },
+  "activities": [
+    {
+      "id": "map-order-to-customer",
+      "type": "MAP",
+      "source": "$trigger.body.payload",
+      "target": "crmCustomerRequest",
+      "mapping": "../../mappings/order-to-customer.xslt"
+    },
+    {
+      "id": "invoke-crm-upsert",
+      "type": "INVOKE",
+      "connection": "REST_CRM",
+      "operation": "POST /customers",
+      "requestBody": "crmCustomerRequest",
+      "responseVariable": "crmCustomerResponse"
+    },
+    {
+      "id": "map-response",
+      "type": "MAP",
+      "source": "crmCustomerResponse",
+      "target": "syncResponse",
+      "fields": {
+        "correlationId": "$trigger.body.eventId",
+        "customerId": "crmCustomerResponse.customerId",
+        "status": "'SYNCED'"
+      }
+    },
+    {
+      "id": "reply",
+      "type": "REPLY",
+      "statusCode": 201,
+      "body": "syncResponse"
+    }
+  ],
+  "faultHandlers": [
+    {
+      "on": "crm-4xx",
+      "action": "REPLY",
+      "statusCode": 400,
+      "body": { "error": "CRM rejected customer upsert" }
+    },
+    {
+      "on": "crm-5xx-or-timeout",
+      "action": "RETRY",
+      "maxRetries": 3,
+      "intervalSeconds": 30
+    }
+  ]
+}

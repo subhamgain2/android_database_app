@@ -1,0 +1,16 @@
+{
+  "connectionType": "REST",
+  "connectionName": "REST_ERP",
+  "description": "Mock ERP orders API — use OpenAPI erp-orders-api.yaml",
+  "properties": {
+    "connectionURL": "http://localhost:8080/erp",
+    "securityPolicy": "NONE",
+    "tlsVersion": "TLSv1.2"
+  },
+  "productionOverrides": {
+    "connectionURL": "https://erp.example.com/erp",
+    "securityPolicy": "OAUTH_CLIENT_CREDENTIALS",
+    "oauthTokenUrl": "https://id.example.com/oauth2/v1/token",
+    "oauthScope": "erp.orders.read erp.orders.write"
+  }
+}
