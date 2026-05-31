@@ -1,0 +1,15 @@
+{
+  "connectionType": "REST",
+  "connectionName": "FUSION_CRM_REST",
+  "description": "Oracle Fusion Cloud CX — CRM REST API (Accounts, Contacts)",
+  "openApi": "../openapi/fusion-crm-accounts.yaml",
+  "properties": {
+    "connectionURL": "https://{pod}-crm.{region}.oraclecloud.com/crmRestApi/resources/11.13.18.05",
+    "securityPolicy": "OAUTH_AUTHORIZATION_CODE_OR_CLIENT_CREDENTIALS",
+    "tlsVersion": "TLSv1.2"
+  },
+  "localMockOverride": {
+    "connectionURL": "http://localhost:8080/fusion/crmRestApi/resources/11.13.18.05",
+    "securityPolicy": "NONE"
+  }
+}

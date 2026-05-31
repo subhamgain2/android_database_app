@@ -1,0 +1,61 @@
+{
+  "name": "fusion-order-to-crm-sync",
+  "displayName": "Fusion Order to CRM Sync",
+  "version": "01.00.0000",
+  "style": "App Driven Orchestration",
+  "description": "Poll or receive Fusion sales orders and upsert Fusion CX accounts / external CRM",
+  "connections": {
+    "source": "FUSION_ERP_REST",
+    "targetPrimary": "FUSION_CRM_REST",
+    "targetAlternate": "REST_CRM"
+  },
+  "trigger": {
+    "type": "SCHEDULE",
+    "cronExpression": "0 */10 * * * *",
+    "notes": "Alternative: use FUSION_BUSINESS_EVENTS trigger for real-time"
+  },
+  "activities": [
+    {
+      "id": "fetch-fusion-orders",
+      "type": "INVOKE",
+      "connection": "FUSION_ERP_REST",
+      "operation": "GET /salesOrdersForOrderHub",
+      "queryParams": {
+        "q": "StatusCode='BOOKED' and SourceSystem='OIC_PENDING'",
+        "limit": "50"
+      },
+      "responseVariable": "fusionOrders"
+    },
+    {
+      "id": "for-each-order",
+      "type": "FOR_EACH",
+      "collection": "fusionOrders.items",
+      "iterator": "fusionOrder",
+      "activities": [
+        {
+          "id": "map-fusion-to-account",
+          "type": "MAP",
+          "mapping": "../../mappings/fusion-order-to-account.xslt",
+          "source": "fusionOrder",
+          "target": "accountRequest"
+        },
+        {
+          "id": "invoke-fusion-crm",
+          "type": "INVOKE",
+          "connection": "FUSION_CRM_REST",
+          "operation": "POST /accounts",
+          "requestBody": "accountRequest",
+          "responseVariable": "accountResponse"
+        },
+        {
+          "id": "mark-order-synced",
+          "type": "INVOKE",
+          "connection": "FUSION_ERP_REST",
+          "operation": "PATCH /salesOrdersForOrderHub/{HeaderId}",
+          "pathParams": { "HeaderId": "fusionOrder.HeaderId" },
+          "requestBody": { "StatusCode": "OIC_SYNCED" }
+        }
+      ]
+    }
+  ]
+}

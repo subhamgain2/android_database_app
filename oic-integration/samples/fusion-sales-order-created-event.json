@@ -1,0 +1,10 @@
+{
+  "eventType": "SalesOrderCreated",
+  "HeaderId": 12345678,
+  "OrderNumber": "SO-100045",
+  "StatusCode": "BOOKED",
+  "BuyingPartyName": "Acme Corporation",
+  "BuyingPartyEmail": "buyer@acme.com",
+  "TransactionalCurrencyCode": "USD",
+  "OrderedAmount": 12500.00
+}

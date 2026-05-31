@@ -1,0 +1,22 @@
+{
+  "connectionType": "Oracle Fusion Applications",
+  "connectionName": "FUSION_ERP_ADAPTER",
+  "description": "Native OIC adapter for Fusion ERP Cloud (SOAP/ERP services — no OpenAPI required)",
+  "properties": {
+    "serviceCatalog": "ERP Cloud",
+    "eventCatalog": "Order Management",
+    "interfaceCatalog": "Sales Orders",
+    "operation": "Create or Update Sales Order / Get Sales Order (select per integration)",
+    "securityPolicy": "BASIC_AUTH_OR_OAUTH",
+    "instanceURL": "https://{pod}-fa.{region}.oraclecloud.com"
+  },
+  "oicConfigurationSteps": [
+    "Integrations > Connections > Create > Oracle Fusion Applications",
+    "Select Service: ERP Cloud",
+    "Provide Fusion hostname and credentials (integration user with OM roles)",
+    "Test connection — adapter downloads WSDL catalog from Fusion",
+    "Use this connection in Invoke activities for prebuilt Fusion operations"
+  ],
+  "whenToUse": "Prefer adapter for standard ERP business objects; use FUSION_ERP_REST for custom REST resources or Order Hub APIs.",
+  "relatedIntegration": "../integrations/fusion-order-to-crm-sync/integration-spec.json"
+}

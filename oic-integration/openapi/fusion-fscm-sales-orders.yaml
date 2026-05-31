@@ -1,0 +1,152 @@
+openapi: 3.0.3
+info:
+  title: Oracle Fusion ERP — Sales Orders (FSCM REST)
+  version: 11.13.18.05
+  description: |
+    Subset of Fusion Cloud SCM REST for OIC connections.
+    Full catalog: Fusion UI > Tools > REST API catalog > fscmRestApi
+servers:
+  - url: https://{pod}-fa.{region}.oraclecloud.com/fscmRestApi/resources/11.13.18.05
+    variables:
+      pod:
+        default: exgs-dev1
+      region:
+        default: us2
+  - url: http://localhost:8080/fusion/fscmRestApi/resources/11.13.18.05
+    description: Local mock
+paths:
+  /salesOrdersForOrderHub:
+    get:
+      operationId: listSalesOrdersForOrderHub
+      summary: List sales orders (Order Hub)
+      parameters:
+        - name: q
+          in: query
+          description: Fusion REST filter, e.g. StatusCode='NEW'
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 25
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: Fusion collection response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrderCollection'
+    post:
+      operationId: createSalesOrderForOrderHub
+      summary: Create sales order in Order Hub
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalesOrderCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+  /salesOrdersForOrderHub/{HeaderId}:
+    get:
+      operationId: getSalesOrderForOrderHub
+      parameters:
+        - name: HeaderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sales order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+        '404':
+          description: Not found
+    patch:
+      operationId: updateSalesOrderForOrderHub
+      parameters:
+        - name: HeaderId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                StatusCode:
+                  type: string
+      responses:
+        '200':
+          description: Updated
+components:
+  schemas:
+    SalesOrderCollection:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesOrder'
+        count:
+          type: integer
+        hasMore:
+          type: boolean
+        limit:
+          type: integer
+        offset:
+          type: integer
+    SalesOrderCreate:
+      type: object
+      required: [BuyingPartyName, TransactionalCurrencyCode, RequestedFulfillmentOrganizationName]
+      properties:
+        BuyingPartyName:
+          type: string
+        BuyingPartyEmail:
+          type: string
+          format: email
+        TransactionalCurrencyCode:
+          type: string
+          example: USD
+        RequestedFulfillmentOrganizationName:
+          type: string
+        CustomerPONumber:
+          type: string
+    SalesOrder:
+      type: object
+      properties:
+        HeaderId:
+          type: integer
+        OrderNumber:
+          type: string
+        StatusCode:
+          type: string
+        BuyingPartyName:
+          type: string
+        BuyingPartyEmail:
+          type: string
+        TransactionalCurrencyCode:
+          type: string
+        OrderedAmount:
+          type: number
+        CustomerPONumber:
+          type: string
+        CreationDate:
+          type: string
+          format: date-time

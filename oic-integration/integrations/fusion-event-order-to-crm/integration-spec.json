@@ -1,0 +1,49 @@
+{
+  "name": "fusion-event-order-to-crm",
+  "displayName": "Fusion Business Event — Order to CRM",
+  "version": "01.00.0000",
+  "style": "App Driven Orchestration",
+  "trigger": {
+    "type": "FUSION_APPLICATIONS_EVENT",
+    "connection": "FUSION_BUSINESS_EVENTS",
+    "eventCatalog": "Order Management",
+    "eventName": "Sales Order Created",
+    "notes": "Payload structure varies by Fusion release — map using sample in samples/fusion-sales-order-created-event.json"
+  },
+  "activities": [
+    {
+      "id": "get-order-detail",
+      "type": "INVOKE",
+      "connection": "FUSION_ERP_REST",
+      "operation": "GET /salesOrdersForOrderHub/{HeaderId}",
+      "pathParams": {
+        "HeaderId": "$trigger.body.HeaderId"
+      },
+      "responseVariable": "fusionOrder"
+    },
+    {
+      "id": "map-to-account",
+      "type": "MAP",
+      "mapping": "../../mappings/fusion-order-to-account.xslt",
+      "source": "fusionOrder",
+      "target": "accountRequest"
+    },
+    {
+      "id": "upsert-fusion-account",
+      "type": "INVOKE",
+      "connection": "FUSION_CRM_REST",
+      "operation": "POST /accounts",
+      "requestBody": "accountRequest",
+      "responseVariable": "accountResponse"
+    },
+    {
+      "id": "reply",
+      "type": "REPLY",
+      "statusCode": 200,
+      "body": {
+        "partyNumber": "accountResponse.PartyNumber",
+        "orderNumber": "fusionOrder.OrderNumber"
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: Oracle Fusion CX — Accounts (CRM REST)
+  version: 11.13.18.05
+servers:
+  - url: https://{pod}-crm.{region}.oraclecloud.com/crmRestApi/resources/11.13.18.05
+  - url: http://localhost:8080/fusion/crmRestApi/resources/11.13.18.05
+paths:
+  /accounts:
+    get:
+      operationId: listAccounts
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountCollection'
+    post:
+      operationId: createAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountUpsert'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+  /accounts/{PartyNumber}:
+    get:
+      operationId: getAccount
+      parameters:
+        - name: PartyNumber
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+components:
+  schemas:
+    AccountCollection:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+    AccountUpsert:
+      type: object
+      required: [OrganizationName, EmailAddress]
+      properties:
+        OrganizationName:
+          type: string
+        EmailAddress:
+          type: string
+        SourceSystemReference:
+          type: string
+        CustomerClassCode:
+          type: string
+    Account:
+      type: object
+      properties:
+        PartyNumber:
+          type: string
+        OrganizationName:
+          type: string
+        EmailAddress:
+          type: string
+        SourceSystemReference:
+          type: string
+        CustomerClassCode:
+          type: string

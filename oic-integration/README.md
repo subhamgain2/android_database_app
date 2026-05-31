@@ -8,17 +8,22 @@ End-to-end reference implementation for **event-driven** and **API-based** integ
 flowchart LR
   subgraph sources [Source Systems]
     ERP[Mock ERP Service]
+    Fusion[Oracle Fusion Cloud ERP]
   end
   subgraph oic [Oracle Integration Cloud]
     EVT[Order Event Integration]
     SCH[Scheduled Reconcile]
     API[Customer Lookup API]
+    FINT[Fusion Order to CRM]
   end
   subgraph targets [Target Systems]
     CRM[Mock CRM Service]
+    FusionCX[Fusion CX CRM]
   end
   ERP -->|REST webhook / poll| EVT
+  Fusion -->|REST / Business Events| FINT
   EVT -->|REST invoke| CRM
+  FINT -->|FUSION_CRM_REST| FusionCX
   SCH -->|GET orders| ERP
   SCH -->|PUT customers| CRM
   API -->|GET customer| CRM
@@ -32,6 +37,19 @@ flowchart LR
 | **order-to-crm-sync** | App-driven orchestration | REST (order webhook from ERP) | Map order → customer, invoke CRM `POST /customers` |
 | **scheduled-customer-reconcile** | Scheduled | Every 15 min (configurable) | Poll ERP orders, upsert CRM customers |
 | **rest-customer-lookup** | API-first | REST inbound on OIC | Lookup CRM by email, return customer JSON |
+| **fusion-order-to-crm-sync** | Scheduled | Poll Fusion Order Hub | Map order → Fusion CX account |
+| **fusion-event-order-to-crm** | Fusion business event | Sales Order Created | Get order, upsert CRM account |
+
+## Oracle Fusion Cloud connections
+
+| Connection template | Purpose |
+|---------------------|---------|
+| `fusion-erp-rest-connection.json` | FSCM REST (sales orders) |
+| `fusion-crm-rest-connection.json` | CRM REST (accounts) |
+| `fusion-applications-adapter-connection.json` | Native Fusion ERP adapter |
+| `fusion-business-events-connection.json` | Order created event trigger |
+
+Setup guide: [docs/fusion-connection-setup.md](docs/fusion-connection-setup.md)
 
 ## Quick start (local)
 
@@ -42,7 +60,11 @@ cd oic-integration/mock-services
 ./gradlew bootRun
 ```
 
-Services listen on **http://localhost:8080** (ERP + CRM + event publisher).
+Services listen on **http://localhost:8080** (ERP + CRM + Fusion REST mock + event publisher).
+
+```bash
+./scripts/fusion-e2e-test.sh   # Fusion Order Hub + CRM paths
+```
 
 ### 2. Run E2E without OIC (simulates OIC flow)
 

@@ -4,13 +4,17 @@ Step-by-step to recreate this project in **Oracle Integration Cloud Gen3**.
 
 ## 1. Connections
 
-Create three REST connections from templates in `connections/`:
+Create REST connections from templates in `connections/`:
 
 | Connection | Role | Base URL |
 |------------|------|----------|
 | `REST_ERP` | Invoke | `https://<erp-host>/erp` |
 | `REST_CRM` | Invoke | `https://<crm-host>/crm` |
 | `REST_OIC_INBOUND` | Trigger (for order webhook) | OIC-generated invoke URL |
+| `FUSION_ERP_REST` | Invoke | `https://<pod>-fa.<region>.oraclecloud.com/fscmRestApi/resources/11.13.18.05` |
+| `FUSION_CRM_REST` | Invoke | `https://<pod>-crm.<region>.oraclecloud.com/crmRestApi/resources/11.13.18.05` |
+| `FUSION_ERP_ADAPTER` | Invoke (adapter) | Fusion hostname — see [fusion-connection-setup.md](fusion-connection-setup.md) |
+| `FUSION_BUSINESS_EVENTS` | Trigger | Fusion Sales Order Created event |
 
 For local testing with tunnel (e.g. ngrok):
 

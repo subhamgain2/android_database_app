@@ -6,6 +6,10 @@ import com.example.oic.crm.model.CustomerUpsert;
 import com.example.oic.events.OrderEvent;
 import com.example.oic.erp.OrderService;
 import com.example.oic.erp.model.Order;
+import com.example.oic.fusion.FusionService;
+import com.example.oic.fusion.model.FusionAccountUpsert;
+import com.example.oic.fusion.model.FusionSalesOrder;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,10 +32,13 @@ public class LocalOicBridgeController {
 
     private final CustomerService customerService;
     private final OrderService orderService;
+    private final FusionService fusionService;
 
-    public LocalOicBridgeController(CustomerService customerService, OrderService orderService) {
+    public LocalOicBridgeController(
+            CustomerService customerService, OrderService orderService, FusionService fusionService) {
         this.customerService = customerService;
         this.orderService = orderService;
+        this.fusionService = fusionService;
     }
 
     @PostMapping("/ORDER_TO_CRM/1.0/orders")
@@ -56,6 +63,30 @@ public class LocalOicBridgeController {
     @GetMapping("/CUSTOMER_LOOKUP/1.0/customers")
     public Customer lookup(@RequestParam String email) {
         return customerService.getByEmail(email);
+    }
+
+    @PostMapping("/fusion-order-to-crm/run")
+    @SuppressWarnings("unchecked")
+    public List<Map<String, String>> runFusionOrderToCrm() {
+        fusionService.seedPendingOrder("Fusion Pending Co", "pending@fusion.example.com", BigDecimal.valueOf(12000));
+        List<FusionSalesOrder> pending = (List<FusionSalesOrder>) fusionService
+                .listOrders("StatusCode='OIC_PENDING'", 50, 0)
+                .get("items");
+        return pending.stream()
+                .map(order -> {
+                    String segment = order.orderedAmount().doubleValue() > 10000 ? "ENTERPRISE" : "STANDARD";
+                    var account = fusionService.upsertAccount(new FusionAccountUpsert(
+                            order.buyingPartyName(),
+                            order.buyingPartyEmail(),
+                            order.orderNumber(),
+                            segment));
+                    fusionService.updateOrderStatus(order.headerId(), "OIC_SYNCED");
+                    return Map.of(
+                            "orderNumber", order.orderNumber(),
+                            "partyNumber", account.partyNumber(),
+                            "status", "OIC_SYNCED");
+                })
+                .toList();
     }
 
     @PostMapping("/scheduled-reconcile/run")

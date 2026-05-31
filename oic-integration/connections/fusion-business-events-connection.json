@@ -1,0 +1,21 @@
+{
+  "connectionType": "Oracle Fusion Applications",
+  "connectionName": "FUSION_BUSINESS_EVENTS",
+  "description": "Subscribe to Fusion ERP business events (e.g. Sales Order created)",
+  "role": "TRIGGER",
+  "properties": {
+    "serviceCatalog": "ERP Cloud",
+    "eventCatalog": "Order Management",
+    "eventName": "Sales Order Created",
+    "subscriptionMode": "PUSH_TO_OIC",
+    "instanceURL": "https://{pod}-fa.{region}.oraclecloud.com"
+  },
+  "oicConfigurationSteps": [
+    "Create Oracle Fusion Applications connection (same instance as FUSION_ERP_ADAPTER)",
+    "New Integration > App Driven > Oracle Fusion Applications trigger",
+    "Browse events: Order Management > Sales Order Created",
+    "Activate integration — OIC registers subscription in Fusion",
+    "Fusion pushes event payload to integration when order is booked"
+  ],
+  "relatedIntegration": "../integrations/fusion-event-order-to-crm/integration-spec.json"
+}

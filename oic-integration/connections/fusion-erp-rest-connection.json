@@ -1,0 +1,28 @@
+{
+  "connectionType": "REST",
+  "connectionName": "FUSION_ERP_REST",
+  "description": "Oracle Fusion Cloud ERP — FSCM REST API (Sales Orders, etc.)",
+  "adapter": "REST",
+  "openApi": "../openapi/fusion-fscm-sales-orders.yaml",
+  "properties": {
+    "connectionURL": "https://{pod}-fa.{region}.oraclecloud.com/fscmRestApi/resources/11.13.18.05",
+    "securityPolicy": "OAUTH_AUTHORIZATION_CODE_OR_CLIENT_CREDENTIALS",
+    "tlsVersion": "TLSv1.2"
+  },
+  "oicConfigurationSteps": [
+    "Integrations > Connections > Create > REST",
+    "Upload openapi/fusion-fscm-sales-orders.yaml",
+    "Set Connection URL to your Fusion pod (no trailing slash on resource path)",
+    "Security: OAuth 2.0 — Provider Type: Oracle Cloud Infrastructure (or Generic if using IDCS app)",
+    "Grant scopes: urn:opc:resource:consumer::all or Fusion-specific ERP scope from your IDCS app"
+  ],
+  "localMockOverride": {
+    "connectionURL": "http://localhost:8080/fusion/fscmRestApi/resources/11.13.18.05",
+    "securityPolicy": "NONE"
+  },
+  "credentials": {
+    "notes": "Store client id/secret in OIC lookup FUSION_OAUTH_CLIENT — never commit secrets",
+    "idcsTokenUrl": "https://{idcs-host}.identity.oraclecloud.com/oauth2/v1/token",
+    "fusionInstanceUrl": "https://{pod}-fa.{region}.oraclecloud.com"
+  }
+}
