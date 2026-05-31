@@ -11,7 +11,7 @@ import android.widget.RadioButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements OicSyncTask.Callback {
     private EditText etID, etFirstName, etLastName, etAddress, etSalary;
     private RadioButton rbAdd, rbUpdate, rbRemove;
     private TextView tvOutput;
@@ -20,7 +20,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(com.modoxlab.dedsec.dbdemo.R.layout.activity_main);
+        setContentView(R.layout.activity_main);
         init();
     }
 
@@ -38,7 +38,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(com.modoxlab.dedsec.dbdemo.R.menu.menu_main, menu);
+        getMenuInflater().inflate(R.menu.menu_main, menu);
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -46,27 +46,24 @@ public class MainActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
         switch (id) {
-            case com.modoxlab.dedsec.dbdemo.R.id.asListAll:
+            case R.id.asListAll:
                 StringBuilder stringBuilder = new StringBuilder();
                 Cursor cursor = dataBase.getAll();
-                if (cursor.getCount() == 0) {
-                    Toast.makeText(getApplicationContext(), "No records found!", Toast.LENGTH_SHORT).show();
-                } else {
-                    for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-                        stringBuilder.append(cursor.getInt(cursor.getColumnIndex(dataBase.getId())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getFirstName())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getLastName())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getAddress())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append(cursor.getDouble(cursor.getColumnIndex(dataBase.getSalary())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append("\n");
+                try {
+                    if (cursor.getCount() == 0) {
+                        Toast.makeText(getApplicationContext(), "No records found!", Toast.LENGTH_SHORT).show();
+                    } else {
+                        for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
+                            appendEmployee(stringBuilder, cursor);
+                        }
+                        tvOutput.setText(stringBuilder.toString());
                     }
-                    tvOutput.setText(stringBuilder.toString());
+                } finally {
+                    cursor.close();
                 }
+                break;
+            case R.id.asSyncOic:
+                syncAllEmployeesToOic();
                 break;
         }
 
@@ -75,15 +72,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void init() {
 
-        etID = (EditText) findViewById(com.modoxlab.dedsec.dbdemo.R.id.etID);
-        etFirstName = (EditText) findViewById(com.modoxlab.dedsec.dbdemo.R.id.etFirstName);
-        etLastName = (EditText) findViewById(com.modoxlab.dedsec.dbdemo.R.id.etLastName);
-        etAddress = (EditText) findViewById(com.modoxlab.dedsec.dbdemo.R.id.etAddress);
-        etSalary = (EditText) findViewById(com.modoxlab.dedsec.dbdemo.R.id.etSalary);
-        rbAdd = (RadioButton) findViewById(com.modoxlab.dedsec.dbdemo.R.id.rbAdd);
-        rbUpdate = (RadioButton) findViewById(com.modoxlab.dedsec.dbdemo.R.id.rbUpdate);
-        rbRemove = (RadioButton) findViewById(com.modoxlab.dedsec.dbdemo.R.id.rbRemove);
-        tvOutput = (TextView) findViewById(com.modoxlab.dedsec.dbdemo.R.id.tvOutput);
+        etID = (EditText) findViewById(R.id.etID);
+        etFirstName = (EditText) findViewById(R.id.etFirstName);
+        etLastName = (EditText) findViewById(R.id.etLastName);
+        etAddress = (EditText) findViewById(R.id.etAddress);
+        etSalary = (EditText) findViewById(R.id.etSalary);
+        rbAdd = (RadioButton) findViewById(R.id.rbAdd);
+        rbUpdate = (RadioButton) findViewById(R.id.rbUpdate);
+        rbRemove = (RadioButton) findViewById(R.id.rbRemove);
+        tvOutput = (TextView) findViewById(R.id.tvOutput);
         dataBase = new DataBase(getApplicationContext());
     }
 
@@ -99,7 +96,7 @@ public class MainActivity extends AppCompatActivity {
     public void radioButtonHandler(View view) {
         cleanETs();
         switch (view.getId()) {
-            case com.modoxlab.dedsec.dbdemo.R.id.rbAdd:
+            case R.id.rbAdd:
                 etID.setVisibility(View.GONE);
                 etFirstName.setVisibility(View.VISIBLE);
                 etLastName.setVisibility(View.VISIBLE);
@@ -107,7 +104,7 @@ public class MainActivity extends AppCompatActivity {
                 etSalary.setVisibility(View.VISIBLE);
                 break;
 
-            case com.modoxlab.dedsec.dbdemo.R.id.rbRemove:
+            case R.id.rbRemove:
                 etID.setVisibility(View.VISIBLE);
                 etFirstName.setVisibility(View.GONE);
                 etLastName.setVisibility(View.GONE);
@@ -115,7 +112,7 @@ public class MainActivity extends AppCompatActivity {
                 etSalary.setVisibility(View.GONE);
                 break;
 
-            case com.modoxlab.dedsec.dbdemo.R.id.rbSearch:
+            case R.id.rbSearch:
                 etID.setVisibility(View.VISIBLE);
                 etFirstName.setVisibility(View.GONE);
                 etLastName.setVisibility(View.GONE);
@@ -123,7 +120,7 @@ public class MainActivity extends AppCompatActivity {
                 etSalary.setVisibility(View.GONE);
                 break;
 
-            case com.modoxlab.dedsec.dbdemo.R.id.rbUpdate:
+            case R.id.rbUpdate:
                 etID.setVisibility(View.VISIBLE);
                 etFirstName.setVisibility(View.VISIBLE);
                 etLastName.setVisibility(View.VISIBLE);
@@ -151,6 +148,9 @@ public class MainActivity extends AppCompatActivity {
                 if (result == -1) {
                     Toast.makeText(getApplicationContext(), "Could not add record!", Toast.LENGTH_SHORT).show();
                 } else {
+                    Employee employee = new Employee((int) result, etfn, etln, etaddr, Double.parseDouble(etsal));
+                    publishEmployeeEvent(EmployeeEvent.CREATED, employee);
+                    callEmployeeApi(employee);
                     cleanETs();
                     Toast.makeText(getApplicationContext(), "Record added successfully! ID = " + result, Toast.LENGTH_SHORT).show();
                 }
@@ -163,6 +163,9 @@ public class MainActivity extends AppCompatActivity {
                 if (result == 0) {
                     Toast.makeText(getApplicationContext(), "No record found with matching id!", Toast.LENGTH_SHORT).show();
                 } else {
+                    Employee employee = new Employee(Integer.parseInt(etid), etfn, etln, etaddr, Double.parseDouble(etsal));
+                    publishEmployeeEvent(EmployeeEvent.UPDATED, employee);
+                    callEmployeeApi(employee);
                     cleanETs();
                     Toast.makeText(getApplicationContext(), "Record updated!", Toast.LENGTH_SHORT).show();
                 }
@@ -171,10 +174,14 @@ public class MainActivity extends AppCompatActivity {
             if (id) {
                 Toast.makeText(getApplicationContext(), "Enter id!", Toast.LENGTH_SHORT).show();
             } else {
+                Employee employee = getEmployeeById(Integer.parseInt(etid));
                 int result = dataBase.delete(Integer.parseInt(etid));
                 if (result == 0) {
                     Toast.makeText(getApplicationContext(), "No record found with matching id!", Toast.LENGTH_SHORT).show();
                 } else {
+                    if (employee != null) {
+                        publishEmployeeEvent(EmployeeEvent.DELETED, employee);
+                    }
                     cleanETs();
                     Toast.makeText(getApplicationContext(), "Record deleted!", Toast.LENGTH_SHORT).show();
                 }
@@ -184,28 +191,81 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(getApplicationContext(), "Enter id!", Toast.LENGTH_SHORT).show();
             } else {
                 Cursor result = dataBase.search(Integer.parseInt(etid));
-                if (result.getCount() == 0) {
-                    Toast.makeText(getApplicationContext(), "No record found with matching id!", Toast.LENGTH_SHORT).show();
-                } else {
-                    cleanETs();
-                    StringBuilder stringBuilder = new StringBuilder();
-                    Cursor cursor = dataBase.getAll();
-                    for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-                        stringBuilder.append(cursor.getInt(cursor.getColumnIndex(dataBase.getId())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getFirstName())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getLastName())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getAddress())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append(cursor.getDouble(cursor.getColumnIndex(dataBase.getSalary())));
-                        stringBuilder.append(" - ");
-                        stringBuilder.append("\n");
+                try {
+                    if (result.getCount() == 0) {
+                        Toast.makeText(getApplicationContext(), "No record found with matching id!", Toast.LENGTH_SHORT).show();
+                    } else {
+                        cleanETs();
+                        StringBuilder stringBuilder = new StringBuilder();
+                        for (result.moveToFirst(); !result.isAfterLast(); result.moveToNext()) {
+                            appendEmployee(stringBuilder, result);
+                        }
+                        tvOutput.setText(stringBuilder.toString());
                     }
-                    tvOutput.setText(stringBuilder.toString());
+                } finally {
+                    result.close();
                 }
             }
         }
+    }
+
+    private void appendEmployee(StringBuilder stringBuilder, Cursor cursor) {
+        stringBuilder.append(cursor.getInt(cursor.getColumnIndex(dataBase.getId())));
+        stringBuilder.append(" - ");
+        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getFirstName())));
+        stringBuilder.append(" - ");
+        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getLastName())));
+        stringBuilder.append(" - ");
+        stringBuilder.append(cursor.getString(cursor.getColumnIndex(dataBase.getAddress())));
+        stringBuilder.append(" - ");
+        stringBuilder.append(cursor.getDouble(cursor.getColumnIndex(dataBase.getSalary())));
+        stringBuilder.append(" - ");
+        stringBuilder.append("\n");
+    }
+
+    private Employee getEmployeeById(int id) {
+        Cursor cursor = dataBase.search(id);
+        try {
+            if (cursor.getCount() == 0) {
+                return null;
+            }
+
+            cursor.moveToFirst();
+            return Employee.fromCursor(cursor, dataBase);
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private void syncAllEmployeesToOic() {
+        Cursor cursor = dataBase.getAll();
+        try {
+            if (cursor.getCount() == 0) {
+                Toast.makeText(getApplicationContext(), "No records found for OIC sync!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
+                callEmployeeApi(Employee.fromCursor(cursor, dataBase));
+            }
+
+            Toast.makeText(getApplicationContext(), "Started OIC API sync for " + cursor.getCount() + " employees.", Toast.LENGTH_SHORT).show();
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private void publishEmployeeEvent(String eventType, Employee employee) {
+        OicSyncTask.publishEvent(this, EmployeeEvent.create(eventType, employee), this);
+    }
+
+    private void callEmployeeApi(Employee employee) {
+        OicSyncTask.callEmployeeApi(this, employee, this);
+    }
+
+    @Override
+    public void onOicSyncFinished(String action, OicIntegrationClient.Response response) {
+        String status = response.isSuccessful() ? " succeeded: " : " failed: ";
+        Toast.makeText(getApplicationContext(), action + status + response.getSummary(), Toast.LENGTH_LONG).show();
     }
 }

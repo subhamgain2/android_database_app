@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: OIC Employee Integration API
+  version: "1.0.0"
+  description: REST contract for Android employee events and employee API calls handled by Oracle Integration Cloud.
+servers:
+  - url: https://your-oic-host/ic/api/integration/v1/flows/rest
+paths:
+  /EMPLOYEE_API/1.0/employees:
+    post:
+      summary: Upsert an employee
+      operationId: upsertEmployee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Employee"
+            examples:
+              employee:
+                value:
+                  id: 101
+                  firstName: Ada
+                  lastName: Lovelace
+                  address: London
+                  salary: 125000.0
+      responses:
+        "200":
+          description: Employee processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationResponse"
+        "202":
+          description: Employee accepted for asynchronous processing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationResponse"
+        "400":
+          description: Invalid employee payload
+  /EMPLOYEE_EVENT/1.0/events:
+    post:
+      summary: Publish an employee business event
+      operationId: publishEmployeeEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeEvent"
+      responses:
+        "200":
+          description: Event processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationResponse"
+        "202":
+          description: Event accepted for asynchronous processing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntegrationResponse"
+        "400":
+          description: Invalid event payload
+components:
+  schemas:
+    Employee:
+      type: object
+      required:
+        - id
+        - firstName
+        - lastName
+        - address
+        - salary
+      properties:
+        id:
+          type: integer
+          format: int32
+        firstName:
+          type: string
+        lastName:
+          type: string
+        address:
+          type: string
+        salary:
+          type: number
+          format: double
+    EmployeeEvent:
+      type: object
+      required:
+        - specversion
+        - id
+        - type
+        - source
+        - time
+        - datacontenttype
+        - data
+      properties:
+        specversion:
+          type: string
+          example: "1.0"
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+            - employee.created
+            - employee.updated
+            - employee.deleted
+        source:
+          type: string
+          example: android-database-app
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          type: string
+          example: application/json
+        data:
+          $ref: "#/components/schemas/Employee"
+    IntegrationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: processed
+        trackingId:
+          type: string
+          example: OIC-TRACKING-ID
+        employeeId:
+          type: integer
+          format: int32

@@ -6,4 +6,9 @@
         android:orderInCategory="100"
         android:title="@string/list_all"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/asSyncOic"
+        android:orderInCategory="101"
+        android:title="@string/sync_oic"
+        app:showAsAction="never" />
 </menu>

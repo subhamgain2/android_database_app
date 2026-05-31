@@ -11,4 +11,9 @@
     <string name="button_search">Search</string>
     <string name="button_submit">Submit</string>
     <string name="list_all">List All</string>
+    <string name="sync_oic">Sync OIC</string>
+    <string name="oic_event_endpoint">https://example.integration.ocp.oraclecloud.com/ic/api/integration/v1/flows/rest/EMPLOYEE_EVENT/1.0/events</string>
+    <string name="oic_employee_api_endpoint">https://example.integration.ocp.oraclecloud.com/ic/api/integration/v1/flows/rest/EMPLOYEE_API/1.0/employees</string>
+    <string name="oic_username"></string>
+    <string name="oic_password"></string>
 </resources>

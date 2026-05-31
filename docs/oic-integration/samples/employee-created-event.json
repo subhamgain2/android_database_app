@@ -1,0 +1,15 @@
+{
+  "specversion": "1.0",
+  "id": "f88f7f19-764f-4bf5-8f6a-57f7b892fae5",
+  "type": "employee.created",
+  "source": "android-database-app",
+  "time": "2026-05-31T19:20:00.000Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "id": 101,
+    "firstName": "Ada",
+    "lastName": "Lovelace",
+    "address": "London",
+    "salary": 125000.0
+  }
+}

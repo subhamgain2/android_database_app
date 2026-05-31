@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "OIC Employee Integration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "oic_base_url",
+      "value": "https://your-oic-host/ic/api/integration/v1/flows/rest"
+    },
+    {
+      "key": "oic_username",
+      "value": ""
+    },
+    {
+      "key": "oic_password",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Publish employee.created event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{oic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{oic_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{oic_base_url}}/EMPLOYEE_EVENT/1.0/events",
+          "host": [
+            "{{oic_base_url}}"
+          ],
+          "path": [
+            "EMPLOYEE_EVENT",
+            "1.0",
+            "events"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"specversion\": \"1.0\",\n  \"id\": \"f88f7f19-764f-4bf5-8f6a-57f7b892fae5\",\n  \"type\": \"employee.created\",\n  \"source\": \"android-database-app\",\n  \"time\": \"2026-05-31T19:20:00.000Z\",\n  \"datacontenttype\": \"application/json\",\n  \"data\": {\n    \"id\": 101,\n    \"firstName\": \"Ada\",\n    \"lastName\": \"Lovelace\",\n    \"address\": \"London\",\n    \"salary\": 125000.0\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "Call employee API",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{oic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{oic_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{oic_base_url}}/EMPLOYEE_API/1.0/employees",
+          "host": [
+            "{{oic_base_url}}"
+          ],
+          "path": [
+            "EMPLOYEE_API",
+            "1.0",
+            "employees"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 101,\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Lovelace\",\n  \"address\": \"London\",\n  \"salary\": 125000.0\n}"
+        }
+      }
+    }
+  ]
+}
